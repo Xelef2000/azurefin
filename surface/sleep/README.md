@@ -1,16 +1,14 @@
-# RTC firmware diagnostic image
+# RTC relative alarm test image
 
-Build from the immutable signed v0.0.37-alpha base image. Replace only
-kernel-azurefin 2.0.3 with experimental 2.0.12 from the isolated
-rtc-wake-test COPR repository. The build checks that all other RPMs are
-unchanged and regenerates the matching initramfs and devicetree.
+Build from immutable signed v0.0.37-alpha, replacing only kernel-azurefin
+2.0.3 with experimental 2.0.14. The build verifies the remaining RPMs,
+regenerates initramfs and devicetree, and audits the resulting image.
 
-Kernel build: https://copr.fedorainfracloud.org/coprs/build/11434669
+Kernel build: https://copr.fedorainfracloud.org/coprs/build/11436684
 
-The kernel adds an opt-in read-only timer query to the experimental RTC
-GLINK driver. Normal probe behavior is unchanged. Loading the module with
-`diagnostic_timer=0` or `diagnostic_timer=1` queries one firmware timer and
-leaves the RTC driver unbound; it does not set the clock or arm an alarm.
-This is an investigation tool, not a verified wake fix. Preserve the v37 and
-v34 rollback deployments and coordinate the reboot for encrypted-root unlock.
-Do not promote the testing channel.
+The RTC compatibility mode is disabled by default. Loading rtc_qcom_glink
+with legacy_alarm=1 enables the experimental relative-alarm interface. It
+uses the system clock for wall time and does not write the hardware clock.
+Timer setting, cancellation, alarm delivery and suspend wake have not been
+validated on the device. Test awake first, preserve v37/v34 rollbacks, and
+coordinate LUKS unlock before reboot. Do not promote the testing channel.
